@@ -3,6 +3,38 @@
 import requests
 from bs4 import BeautifulSoup
 
+# Qualifiers that indicate intern/entry-level positions
+INTERN_QUALIFIERS = [
+    "intern", "internship", "graduate", "new grad", "entry level",
+    "junior", "student", "co-op", "trainee", "apprentice"
+]
+
+
+def _matches_keywords(title, keywords):
+    """
+    Check if job title matches keywords with enhanced intern detection.
+    
+    If 'intern' is in keywords, also match job titles that contain:
+    - Any intern qualifier (intern, graduate, junior, etc.), OR
+    - Any other keyword combined with an intern qualifier
+    """
+    title_lower = title.lower()
+    keywords_lower = [k.lower() for k in keywords]
+    
+    # Check for direct keyword match
+    if any(k in title_lower for k in keywords_lower):
+        return True
+    
+    # Enhanced intern detection: if user wants intern positions,
+    # also check for intern qualifiers that might indicate an intern role
+    if "intern" in keywords_lower:
+        # Check if title contains any intern qualifier
+        if any(q in title_lower for q in INTERN_QUALIFIERS):
+            return True
+    
+    return False
+
+
 def fetch_jobs(url, keywords, country_code="ESP", max_pages=5):
     """
     Scrape multiple pages from Amazon Jobs and return jobs matching keywords and country.
@@ -37,7 +69,7 @@ def fetch_jobs(url, keywords, country_code="ESP", max_pages=5):
             link = "https://www.amazon.jobs" + link_tag["href"]
 
             if country_code in location:
-                if any(k.lower() in title.lower() for k in keywords):
+                if _matches_keywords(title, keywords):
                     jobs.append({
                         "JobTitle": title,
                         "locale": location,

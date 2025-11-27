@@ -14,9 +14,8 @@ def _matches_keywords(title, keywords):
     """
     Check if job title matches keywords with enhanced intern detection.
     
-    If 'intern' is in keywords, also match job titles that contain:
-    - Any intern qualifier (intern, graduate, junior, etc.), OR
-    - Any other keyword combined with an intern qualifier
+    If 'intern' is in keywords, also match job titles that contain
+    any intern qualifier (intern, graduate, junior, entry level, etc.)
     """
     title_lower = title.lower()
     keywords_lower = [k.lower() for k in keywords]
